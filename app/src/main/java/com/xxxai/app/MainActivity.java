@@ -83,6 +83,12 @@ public class MainActivity extends Activity {
         root.addView(floatButton, floatParams);
         floatButton.setOnClickListener(v -> openFloating());
 
+        Button readerButton = button("Aktifkan Baca Soal Otomatis");
+        LinearLayout.LayoutParams readerParams = new LinearLayout.LayoutParams(-1, 50);
+        readerParams.topMargin = 8;
+        root.addView(readerButton, readerParams);
+        readerButton.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+
         addMessage("Sistem", "Catatan: balasan AI sungguhan belum tersambung karena endpoint server dan akses API belum tersedia.");
     }
 
