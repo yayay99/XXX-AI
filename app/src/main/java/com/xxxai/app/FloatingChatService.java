@@ -2,6 +2,9 @@ package com.xxxai.app;
 
 import android.app.Service;
 import android.content.Intent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -19,6 +22,16 @@ public class FloatingChatService extends Service {
     private WindowManager manager;
     private View panel;
     private WindowManager.LayoutParams params;
+    private TextView screenText;
+    private final BroadcastReceiver textReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (screenText != null) {
+                String text = getSharedPreferences(QuestionReaderService.PREFS, MODE_PRIVATE)
+                        .getString(QuestionReaderService.KEY_TEXT, "Belum ada teks yang terbaca.");
+                screenText.setText(text.length() > 2200 ? text.substring(0, 2200) : text);
+            }
+        }
+    };
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
@@ -56,6 +69,20 @@ public class FloatingChatService extends Service {
         info.setTextColor(Color.WHITE);
         info.setPadding(4, 12, 4, 12);
         box.addView(info);
+
+        TextView readerTitle = new TextView(this);
+        readerTitle.setText("Teks yang terbaca dari layar");
+        readerTitle.setTextColor(Color.WHITE);
+        readerTitle.setTextSize(14);
+        readerTitle.setPadding(4, 10, 4, 4);
+        box.addView(readerTitle);
+
+        screenText = new TextView(this);
+        screenText.setText("Aktifkan layanan aksesibilitas XXX AI untuk membaca teks yang tersedia di aplikasi lain.");
+        screenText.setTextColor(Color.LTGRAY);
+        screenText.setTextSize(13);
+        screenText.setMaxHeight(220);
+        box.addView(screenText);
 
         EditText input = new EditText(this);
         input.setSingleLine(true);
@@ -100,6 +127,10 @@ public class FloatingChatService extends Service {
             }
         });
         manager.addView(panel, params);
+        IntentFilter filter = new IntentFilter(QuestionReaderService.ACTION_TEXT_UPDATED);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(textReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(textReceiver, filter);
+        textReceiver.onReceive(this, null);
     }
 
     @Override public void onDestroy() {
