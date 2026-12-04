@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">XXX AI</string>
+    <string name="reader_service_description">Membaca teks yang disediakan aplikasi lain melalui layanan aksesibilitas setelah kamu mengaktifkannya.</string>
+</resources>
